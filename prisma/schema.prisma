@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now())
+  profile   Profile?
+  bookings  Booking[]
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  mood      String?
+  who       String?
+  duration  String?
+  budget    String?
+  vibe      String?
+  rawData   Json?
+  updatedAt DateTime @updatedAt
+}
+
+model Trip {
+  id              String    @id @default(cuid())
+  tag             String
+  title           String
+  location        String
+  duration        String
+  pricePerPerson  Int
+  supplierNetRate Int
+  emoji           String
+  gradient        String
+  itinerary       Json
+  supplierId      String
+  supplier        Supplier  @relation(fields: [supplierId], references: [id])
+  active          Boolean   @default(true)
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  country   String
+  trips     Trip[]
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id                    String        @id @default(cuid())
+  tripId                String
+  trip                  Trip          @relation(fields: [tripId], references: [id])
+  userId                String?
+  user                  User?         @relation(fields: [userId], references: [id])
+  email                 String
+  leadTravelerName      String
+  numberOfTravelers     Int
+  travelStart           DateTime
+  travelEnd             DateTime
+  totalAmount           Int
+  supplierPayout        Int
+  stripePaymentIntentId String?
+  status                BookingStatus @default(PENDING)
+  specialNotes          String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+}
